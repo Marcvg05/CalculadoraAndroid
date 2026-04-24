@@ -2,6 +2,10 @@ package com.example.calculadora
 
 import android.widget.Button
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -85,14 +89,21 @@ fun Calculator( modifier: Modifier = Modifier, viewModel: CalculatorViewModel){
                 overflow = TextOverflow.Ellipsis
             )
             Spacer(modifier = Modifier.height(10.dp))
+
+            val configuration = LocalConfiguration.current
+            val screenWidth = configuration.screenWidthDp.dp
+            val buttonSpacing = 4.dp
+            val buttonSize = (screenWidth - (buttonSpacing * 10)) / 4
+
             LazyVerticalGrid(
                 columns = GridCells.Fixed(4),
-                modifier = Modifier.weight(2f)
+                modifier = Modifier.fillMaxWidth(),
+                userScrollEnabled = false
             ) {
-                items(buttonList){ buttonText ->
-                    CalculatorButton(buttonText, onClick = {
+                items(buttonList) { buttonText ->
+                    CalculatorButton(buttonText, buttonSize) {
                         viewModel.onButtonClick(buttonText)
-                    })
+                    }
                 }
             }
         }
@@ -100,19 +111,18 @@ fun Calculator( modifier: Modifier = Modifier, viewModel: CalculatorViewModel){
 }
 
 @Composable
-fun CalculatorButton(btn : String, onClick : () -> Unit){
-    Box(modifier = Modifier.padding(10.dp)) {
+fun CalculatorButton(btn: String, size: Dp, onClick: () -> Unit) {
+    Box(modifier = Modifier.padding(4.dp)) {
         FloatingActionButton(
             onClick = onClick,
-            modifier = Modifier.size(80.dp),
+            modifier = Modifier.size(size),
             shape = CircleShape,
             contentColor = Color.White,
             containerColor = getColor(btn)
         )
         {
-            Text(text = btn, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+            Text(text = btn, fontSize = 20.sp, fontWeight = FontWeight.Bold)
         }
-
     }
 }
 

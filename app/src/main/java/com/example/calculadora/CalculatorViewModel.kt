@@ -6,6 +6,8 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import org.mozilla.javascript.Context
 import org.mozilla.javascript.Scriptable
+import java.math.BigDecimal
+import java.math.RoundingMode
 
 class CalculatorViewModel : ViewModel(){
     private val _equationText = MutableLiveData("")
@@ -51,13 +53,29 @@ class CalculatorViewModel : ViewModel(){
     }
 }
 
-fun calculateResult(equation : String) : String{
-    val context : Context = Context.enter()
+fun calculateResult(equation: String): String {
+    val context: Context = Context.enter()
     context.optimizationLevel = -1
-    val scriptable : Scriptable = context.initStandardObjects()
-    var finalResult = context.evaluateString(scriptable, equation, "Javascript", 1, null).toString()
-    if(finalResult.endsWith(".0")){
-        finalResult = finalResult.substring(0, finalResult.length - 2)
+    val scriptable: Scriptable = context.initStandardObjects()
+    return try {
+        val result = context.evaluateString(scriptable, equation, "Javascript", 1, null)
+        var finalResult = result.toString()
+
+        if (finalResult != "null" && finalResult != "undefined") {
+            try {
+                val doubleValue = finalResult.toDouble()
+                finalResult = BigDecimal.valueOf(doubleValue)
+                    .setScale(10, RoundingMode.HALF_UP)
+                    .stripTrailingZeros()
+                    .toPlainString()
+            } catch (e: Exception) {
+                // Si no es un número válido, lo dejamos como está
+            }
+        }
+        finalResult
+    } catch (e: Exception) {
+        "Error"
+    } finally {
+        Context.exit()
     }
-    return finalResult
 }
